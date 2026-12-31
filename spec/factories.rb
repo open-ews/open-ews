@@ -242,7 +242,7 @@ FactoryBot.define do
     association :owner, factory: :account
 
     name { "My Application" }
-    redirect_uri { "urn:ietf:wg:oauth:2.0:oob" }
+    redirect_uri { "https://example.com/oauth/callback" }
   end
 
   factory :webhook_endpoint do

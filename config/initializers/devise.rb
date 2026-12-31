@@ -121,8 +121,8 @@ Devise.setup do |config|
   # config.send_password_change_notification = false
 
   # ==> Configuration for :invitable
-  # The period the generated invitation token is valid, after
-  # this period, the invited resource won't be able to accept the invitation.
+  # The period the generated invitation token is valid.
+  # After this period, the invited resource won't be able to accept the invitation.
   # When invite_for is 0 (the default), the invitation won't expire.
   # config.invite_for = 2.weeks
 
@@ -138,10 +138,11 @@ Devise.setup do |config|
 
   # The key to be used to check existing users when sending an invitation
   # and the regexp used to test it when validate_on_invite is not set.
-  # config.invite_key = {:email => /\A[^@]+@[^@]+\z/}
-  # config.invite_key = {:email => /\A[^@]+@[^@]+\z/, :username => nil}
+  # config.invite_key = { email: /\A[^@]+@[^@]+\z/ }
+  # config.invite_key = { email: /\A[^@]+@[^@]+\z/, username: nil }
 
-  # Flag that force a record to be valid before being actually invited
+  # Ensure that invited record is valid.
+  # The invitation won't be sent if this check fails.
   # Default: false
   # config.validate_on_invite = true
 
@@ -149,14 +150,37 @@ Devise.setup do |config|
   # Default: true
   # config.resend_invitation = false
 
-  # The class name of the inviting model. If this is nil,
-  # the #invited_by association is declared to be polymorphic.
-  # Default: nil
-  config.invited_by_class_name = 'User'
+  # Create a placeholder resource as soon as an invitation is sent. When false,
+  # the resource is created only after the invitation is accepted.
+  # Default: false
+  config.create_resource_on_invitation = true
 
-  # The foreign key to the inviting model (if invited_by_class_name is set)
-  # Default: :invited_by_id
-  # config.invited_by_foreign_key = :invited_by_id
+  # Store invite keys until delivery so skipped invitations without placeholder
+  # resources can be delivered later. Keys are cleared after successful delivery.
+  # Default: false
+  # config.store_invite_keys_until_delivery = true
+
+  # Accept legacy unkeyed SHA-256 invite-key digests. Disable only after
+  # verifying that no pending invitation still uses the legacy format.
+  # The library default is true for backwards compatibility; new installations
+  # have no legacy digests, so the install generator disables it.
+  config.allow_legacy_invite_key_digests = false
+
+  # Deliver invitation emails with the configured invitation delivery job.
+  # Other Devise notifications still use send_devise_notification.
+  # Default: false
+  # config.deliver_invitation_later = true
+
+  # Active Job class and queue used by invitation.deliver_later. Configure a
+  # custom job class when invitations should inherit from ApplicationJob or use
+  # application-specific retry and callback behavior.
+  # config.invitation_delivery_job = "MyInvitationDeliveryJob"
+  # config.invitation_delivery_queue_name = :mailers
+
+  # Supersede other pending invitations for the same invite keys when one is
+  # accepted. Disable this only for independently acceptable invitation data.
+  # Default: true
+  # config.supersede_other_invitations_on_accept = false
 
   # The column name used for counter_cache column. If this is nil,
   # the #invited_by association is declared without counter_cache.

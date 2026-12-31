@@ -18,7 +18,7 @@ class ApplicationSeeder
       owner: account
     ) do |application|
       application.name = "My Application"
-      application.redirect_uri = "urn:ietf:wg:oauth:2.0:oob"
+      application.redirect_uri = "https://example.com/oauth/callback"
     end
 
     WebhookEndpoint.find_or_create_by!(
