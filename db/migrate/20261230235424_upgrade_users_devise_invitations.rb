@@ -33,7 +33,7 @@ class UpgradeUsersDeviseInvitations < ActiveRecord::Migration[8.1]
         invite_key_digest: invite_key_digest,
         invitable_type: 'User',
         invitable_id: resource.id,
-        invited_by_type: resource.invited_by_type,
+        invited_by_type: "User",
         invited_by_id: resource.invited_by_id,
         created_at: resource.invitation_created_at,
         updated_at: resource.invitation_accepted_at || resource.invitation_sent_at || resource.invitation_created_at
