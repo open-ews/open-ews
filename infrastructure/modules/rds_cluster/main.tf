@@ -1,3 +1,17 @@
+locals {
+  db_apply_immediately = false
+}
+
+data "aws_rds_engine_version" "aurora_postgresql" {
+  engine = "aurora-postgresql"
+  latest = true
+
+  filter {
+    name   = "engine-mode"
+    values = ["provisioned"]
+  }
+}
+
 resource "aws_security_group" "db" {
   name   = var.identifier
   vpc_id = var.region.vpc.vpc_id
@@ -38,7 +52,7 @@ resource "aws_rds_cluster" "db" {
   cluster_identifier              = var.identifier
   engine                          = "aurora-postgresql"
   engine_mode                     = "provisioned"
-  engine_version                  = "17.5"
+  engine_version                  = data.aws_rds_engine_version.aurora_postgresql.version
   allow_major_version_upgrade     = true
   master_username                 = "somleng"
   master_password                 = aws_ssm_parameter.db_master_password.value
@@ -46,6 +60,7 @@ resource "aws_rds_cluster" "db" {
   skip_final_snapshot             = true
   storage_encrypted               = true
   enabled_cloudwatch_logs_exports = ["postgresql"]
+  apply_immediately               = local.db_apply_immediately
 
   serverlessv2_scaling_configuration {
     max_capacity = 64
@@ -61,6 +76,7 @@ resource "aws_rds_cluster_instance" "db" {
   instance_class     = "db.serverless"
   engine             = aws_rds_cluster.db.engine
   engine_version     = aws_rds_cluster.db.engine_version
+  apply_immediately  = local.db_apply_immediately
 }
 
 resource "aws_cloudwatch_log_group" "this" {
